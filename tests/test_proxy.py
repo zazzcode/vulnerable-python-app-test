@@ -1,4 +1,5 @@
 import json
+import socket
 
 import pytest
 
@@ -26,6 +27,16 @@ def test_offers_the_same_encodings(client, remote_site):
     status, answer = fetch(client, f"{remote_site}/headers")
     assert status == 200
     assert json.loads(answer["data"])["Accept-Encoding"] == "gzip, deflate, br"
+
+
+def test_address_with_an_international_name(client, remote_site, monkeypatch):
+    find_address = socket.getaddrinfo
+    monkeypatch.setattr(socket, "getaddrinfo", lambda host, *args, **options:
+                        find_address("127.0.0.1" if host == "xn--bcher-kva.test" else host, *args, **options))
+    port = remote_site.rsplit(":", 1)[1]
+    status, answer = fetch(client, f"http://b\u00fccher.test:{port}/headers")
+    assert status == 200
+    assert json.loads(answer["data"])["Host"] == f"xn--bcher-kva.test:{port}"
 
 
 @pytest.mark.parametrize("page, message", [
