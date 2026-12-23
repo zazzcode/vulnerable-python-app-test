@@ -1,4 +1,5 @@
 import copy
+import gzip
 import json
 import threading
 import time
@@ -47,6 +48,19 @@ class RemoteSite(BaseHTTPRequestHandler):
 
     def send_broken_brotli(self):
         self.answer(b"not brotli at all", Content_Type="text/plain", Content_Encoding="br")
+
+    def send_five_times(self):
+        self.send_compressed(5)
+
+    def send_six_times(self):
+        self.send_compressed(6)
+
+    def send_compressed(self, times):
+        body = PLAIN_TEXT.encode("utf-8")
+        for _ in range(times):
+            body = gzip.compress(body)
+        self.answer(body, Content_Type="text/plain; charset=utf-8",
+                    Content_Encoding=", ".join(["gzip"] * times))
 
     def send_headers(self):
         self.answer(json.dumps(dict(self.headers.items())).encode())
