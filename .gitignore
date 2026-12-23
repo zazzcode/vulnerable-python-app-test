@@ -63,7 +63,3 @@ Thumbs.db
 # Uploads
 uploads/*
 !uploads/.gitkeep
-
-# NOTE: .env is normally ignored, but for this vulnerable app
-# we intentionally commit it to demonstrate exposed secrets
-# .env
