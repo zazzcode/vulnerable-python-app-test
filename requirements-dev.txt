@@ -1,0 +1,4 @@
+# Everything that the application needs, and the tools for its tests
+-r requirements.txt
+
+pytest==9.0.3
