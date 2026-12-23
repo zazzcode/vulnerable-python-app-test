@@ -58,7 +58,7 @@ The tests use only invented data and local stand-ins. They need no network.
 
 ```bash
 # Run Snyk test
-snyk test --file=requirements.lock.txt --command=python3
+snyk test --file=requirements.lock.txt --package-manager=pip --command=python3
 
 # View dependency tree
 pip list

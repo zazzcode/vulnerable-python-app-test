@@ -13,6 +13,16 @@ import app as application
 PLAIN_TEXT = "h\u00e9llo w\u00f6rld, \u00fcn\u00efcode text \u00e7\u00e0"
 
 
+@pytest.fixture(autouse=True)
+def no_proxy(monkeypatch):
+    """The proxy settings of the computer must not decide the result."""
+    for name in ("http_proxy", "https_proxy", "all_proxy"):
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(name.upper(), raising=False)
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+
+
 @pytest.fixture
 def client(monkeypatch, tmp_path):
     """A test client with its own users and its own uploads folder."""
