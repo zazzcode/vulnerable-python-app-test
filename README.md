@@ -30,7 +30,7 @@ python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\\Scripts\\activate
 
 # Install dependencies
-pip install -r requirements.txt
+pip install -r requirements.lock.txt
 
 # Run the application
 python app.py
@@ -38,10 +38,17 @@ python app.py
 # Application will run on http://localhost:5000
 ```
 
+## Dependencies
+
+`requirements.txt` and `requirements-dev.txt` name the packages that this project chooses.
+The two `.lock.txt` files are generated from them and name every package that is
+installed. To change a package, edit the first file and generate the second one again, as its
+first lines say.
+
 ## Tests
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -r requirements-dev.lock.txt
 python -m pytest
 ```
 
@@ -51,7 +58,7 @@ The tests use only invented data and local stand-ins. They need no network.
 
 ```bash
 # Run Snyk test
-snyk test --file=requirements.txt --command=python3
+snyk test --file=requirements.lock.txt --command=python3
 
 # View dependency tree
 pip list
