@@ -1,0 +1,23 @@
+# Generated file. Every package that requirements.txt installs, with its exact version.
+# Do not edit. Change requirements.txt, then run in a clean environment with Python 3.13
+# and pip 26 or later, and replace the lines below with the result of the second command:
+#   pip install --uploaded-prior-to P1D -r requirements.txt
+#   pip freeze
+blinker==1.4
+Brotli==1.0.9
+certifi==2021.5.30
+chardet==4.0.0
+charset-normalizer==2.0.12
+click==8.0.1
+colorama==0.4.4
+Flask==2.0.1
+idna==3.2
+itsdangerous==2.0.1
+Jinja2==3.0.1
+MarkupSafe==2.0.1
+PyJWT==2.1.0
+python-dotenv==0.18.0
+PyYAML==6.0.2
+requests==2.26.0
+urllib3==1.26.5
+Werkzeug==2.0.1
