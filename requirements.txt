@@ -12,7 +12,7 @@ MarkupSafe==3.0.4
 blinker==1.9.0
 # Flask reads .env files only when this is installed
 python-dotenv==1.2.4
-# click needs it on Windows
+# Werkzeug's development server colors its messages with it on Windows
 colorama==0.4.4
 
 # HTTP client

@@ -140,12 +140,12 @@ def test_upload_without_a_file_is_refused(client, form, message):
     assert (response.status_code, response.json) == (400, {"error": message})
 
 
-# Werkzeug reads at most 1000 parts and 500,000 bytes of fields in one form.
+# In a multipart form Werkzeug reads at most 1000 parts, and at most 500,000 bytes for one field.
 @pytest.mark.parametrize("allowed, refused", [
     ({f"field{n}": "x" for n in range(999)}, {f"field{n}": "x" for n in range(1000)}),
     ({"field": "x" * 500_000}, {"field": "x" * 500_001}),
 ])
-def test_form_over_the_limit_is_refused(client, allowed, refused):
+def test_multipart_form_over_a_limit_is_refused(client, allowed, refused):
     def upload(fields):
         return client.post("/api/upload", data={**fields, "file": (io.BytesIO(b"hello"), "a.txt")})
 
