@@ -50,9 +50,19 @@ def test_bad_answer_is_reported(client, remote_site, page, message):
     assert message in answer["error"]
 
 
-# Shows a flaw: urllib3 1.26 does not notice that the answer is incomplete.
-def test_answer_that_is_cut_off(client, remote_site):
-    assert fetch(client, f"{remote_site}/cut-off") == (200, {"data": "only a part", "status": 200})
+def test_answer_that_is_cut_off_is_reported(client, remote_site):
+    status, answer = fetch(client, f"{remote_site}/cut-off")
+    assert status == 500
+    assert "IncompleteRead" in answer["error"]
+
+
+# urllib3 2 opens at most five layers of compression.
+def test_answer_with_too_many_encodings_is_reported(client, remote_site):
+    assert fetch(client, f"{remote_site}/five-times") == (200, {"data": PLAIN_TEXT, "status": 200})
+    status, answer = fetch(client, f"{remote_site}/six-times")
+    assert status == 500
+    assert "Too many content encodings" in answer["error"]
+    assert fetch(client, f"{remote_site}/text") == (200, {"data": PLAIN_TEXT, "status": 200})
 
 
 @pytest.mark.parametrize("url, message", [

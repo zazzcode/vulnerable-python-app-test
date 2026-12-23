@@ -16,14 +16,14 @@ python-dotenv==0.18.0
 colorama==0.4.4
 
 # HTTP client
-requests==2.26.0
-urllib3==1.26.5
-certifi==2021.5.30
-idna==3.2
+requests==2.34.2
+urllib3==2.8.1
+certifi==2026.11.20
+idna==3.22
 # requests uses it to find the encoding of a text
 chardet==4.0.0
 # urllib3 uses it for answers that are compressed with Brotli
-brotli==1.0.9
+brotli==1.2.1
 
 # YAML
 PyYAML==6.0.2
