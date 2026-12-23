@@ -1,6 +1,8 @@
 # Generated file. Every package that requirements-dev.txt installs, with its exact version.
-# Do not edit. Change requirements-dev.txt, install it in a clean environment with
-# Python 3.13, and replace the lines below with the result of: pip freeze
+# Do not edit. Change requirements-dev.txt, then run in a clean environment with Python 3.13
+# and pip 26 or later, and replace the lines below with the result of the second command:
+#   pip install --uploaded-prior-to P1D -r requirements-dev.txt
+#   pip freeze
 blinker==1.4
 Brotli==1.0.9
 certifi==2021.5.30
