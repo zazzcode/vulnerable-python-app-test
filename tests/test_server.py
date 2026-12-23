@@ -5,6 +5,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 import pytest
@@ -53,3 +54,13 @@ def test_server_answers_and_reads_the_env_file(server):
         assert "Available Endpoints" in page.read().decode()
     with urllib.request.urlopen(server + "/api/debug", timeout=5) as page:
         assert json.load(page)["environment"]["INVENTED_SETTING"] == "from-the-env-file"
+
+
+def test_debugger_answers_only_to_this_computers_name(server):
+    with urllib.request.urlopen(server + "/console", timeout=5) as page:
+        assert "Interactive Console" in page.read().decode()
+    request = urllib.request.Request(server + "/console", headers={"Host": "other.example"})
+    with pytest.raises(urllib.error.HTTPError) as refused:
+        urllib.request.urlopen(request, timeout=5)
+    assert refused.value.code == 400
+    refused.value.close()

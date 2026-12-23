@@ -50,18 +50,12 @@ def test_malformed_json_is_refused(client, path):
     assert response.json["type"] == "BadRequest"
 
 
-@pytest.mark.parametrize("path, error_type", [
-    ("/api/login", "AttributeError"),
-    ("/api/calculate", "AttributeError"),
-    ("/api/parse-yaml", "AttributeError"),
-    ("/api/register", "TypeError"),
-    ("/api/validate-email", "AttributeError"),
-])
+@pytest.mark.parametrize("path", JSON_ROUTES)
 @pytest.mark.parametrize("request_body", [{}, {"data": "a=1"}])
-def test_request_without_json_is_refused(client, path, error_type, request_body):
+def test_request_without_json_is_refused(client, path, request_body):
     response = client.post(path, **request_body)
     assert response.status_code == 500
-    assert response.json["type"] == error_type
+    assert response.json["type"] == "UnsupportedMediaType"
 
 
 @pytest.mark.parametrize("path, error_type", [
@@ -146,6 +140,22 @@ def test_upload_without_a_file_is_refused(client, form, message):
     assert (response.status_code, response.json) == (400, {"error": message})
 
 
+# Werkzeug reads at most 1000 parts and 500,000 bytes of fields in one form.
+@pytest.mark.parametrize("allowed, refused", [
+    ({f"field{n}": "x" for n in range(999)}, {f"field{n}": "x" for n in range(1000)}),
+    ({"field": "x" * 500_000}, {"field": "x" * 500_001}),
+])
+def test_form_over_the_limit_is_refused(client, allowed, refused):
+    def upload(fields):
+        return client.post("/api/upload", data={**fields, "file": (io.BytesIO(b"hello"), "a.txt")})
+
+    assert upload(allowed).json["success"] is True
+    response = upload(refused)
+    assert response.status_code == 500
+    assert response.json["type"] == "RequestEntityTooLarge"
+    assert upload(allowed).json["success"] is True
+
+
 def test_missing_file(client):
     response = client.get("/api/files?filename=none.txt")
     assert (response.status_code, response.json) == (404, {"error": "File not found"})
@@ -165,11 +175,10 @@ def test_page_text(client, path, page):
     assert response.get_data(as_text=True) == page
 
 
-# Werkzeug before 2.1 makes the address absolute.
 @pytest.mark.parametrize("url, location", [
-    ("/health", "http://localhost/health"),
+    ("/health", "/health"),
     ("https://example.com/a?b=1", "https://example.com/a?b=1"),
-    ("", "http://localhost/redirect"),
+    ("", ""),
 ])
 def test_redirect(client, url, location):
     response = client.get("/redirect", query_string={"url": url})
