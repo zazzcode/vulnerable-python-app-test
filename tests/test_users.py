@@ -13,6 +13,7 @@ def part(text):
     return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
 
 
+# Shows a flaw: every password is accepted, and the answer holds the stored one.
 def test_sign_in_returns_a_signed_token(client):
     response = client.post("/api/login", json={"username": "user", "password": "x"})
     assert response.status_code == 200
@@ -55,6 +56,12 @@ def test_read_an_unknown_user(client):
     assert (response.status_code, response.json) == (404, {"error": "User not found"})
 
 
+def test_register_without_fields(client):
+    response = client.post("/api/register", json={})
+    assert (response.status_code, response.json) == (200, {"success": True, "user": {"id": 3}})
+
+
+# Shows a flaw: deleting a user needs no sign-in.
 def test_register_and_delete(client):
     response = client.post("/api/register", json={"username": "new"})
     assert response.status_code == 200

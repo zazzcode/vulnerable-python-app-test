@@ -85,10 +85,20 @@ def test_calculate(client, expression, status, answer):
         assert response.json == answer
 
 
-@pytest.mark.parametrize("email, valid", [("a@example.com", True), ("no-address", False), ("", False)])
-def test_validate_email(client, email, valid):
-    response = client.post("/api/validate-email", json={"email": email})
+@pytest.mark.parametrize("body, valid", [
+    ({"email": "a@example.com"}, True),
+    ({"email": "no-address"}, False),
+    ({"email": ""}, False),
+    ({}, False),
+])
+def test_validate_email(client, body, valid):
+    response = client.post("/api/validate-email", json=body)
     assert (response.status_code, response.json) == (200, {"valid": valid})
+
+
+def test_email_of_the_wrong_type_is_refused(client):
+    response = client.post("/api/validate-email", json={"email": 5})
+    assert (response.status_code, response.json["type"]) == (500, "TypeError")
 
 
 # The route calls yaml.load without a Loader, which PyYAML 6 refuses for every input.
@@ -104,10 +114,14 @@ def test_parse_xml(client):
     assert (response.status_code, response.json) == (200, {"result": "<a>1</a>"})
 
 
-def test_parse_xml_without_a_document_is_refused(client):
-    response = client.post("/api/parse-xml", data=b"")
+@pytest.mark.parametrize("document, message", [
+    (b"", "no element found"),
+    (b"<a>1</b>", "mismatched tag"),
+])
+def test_parse_xml_without_a_valid_document_is_refused(client, document, message):
+    response = client.post("/api/parse-xml", data=document)
     assert response.status_code == 400
-    assert response.json["error"].startswith("no element found")
+    assert response.json["error"].startswith(message)
 
 
 def test_deserialize_plain_data(client):
@@ -156,6 +170,11 @@ def test_multipart_form_over_a_limit_is_refused(client, allowed, refused):
     assert upload(allowed).json["success"] is True
 
 
+def test_file_without_a_name_is_refused(client):
+    response = client.get("/api/files")
+    assert (response.status_code, response.json["type"]) == (500, "IsADirectoryError")
+
+
 def test_missing_file(client):
     response = client.get("/api/files?filename=none.txt")
     assert (response.status_code, response.json) == (404, {"error": "File not found"})
@@ -175,6 +194,7 @@ def test_page_text(client, path, page):
     assert response.get_data(as_text=True) == page
 
 
+# Shows a flaw: the route sends the visitor to every address that it is given.
 @pytest.mark.parametrize("url, location", [
     ("/health", "/health"),
     ("https://example.com/a?b=1", "https://example.com/a?b=1"),
@@ -187,9 +207,12 @@ def test_redirect(client, url, location):
 
 
 def test_ping_returns_the_output(client, monkeypatch):
-    monkeypatch.setattr(application.subprocess, "check_output", lambda *a, **k: b"3 packets")
+    commands = []
+    monkeypatch.setattr(application.subprocess, "check_output",
+                        lambda command, **options: commands.append(command) or b"3 packets")
     response = client.get("/api/ping?host=example.com")
     assert (response.status_code, response.json) == (200, {"success": True, "output": "3 packets"})
+    assert len(commands) == 1 and "example.com" in commands[0]
 
 
 def test_ping_that_fails_returns_the_output(client, monkeypatch):
@@ -205,12 +228,14 @@ def test_token(client):
     assert len(token) == 16 and token.isalnum()
 
 
+# Shows a flaw: the answer holds the details of an internal error.
 def test_error_test_reports_the_error(client):
     response = client.get("/api/error-test")
     assert response.status_code == 500
     assert response.json["error"].startswith("Database connection failed")
 
 
+# Shows a flaw: everybody can read this page, and it holds the settings of the server.
 def test_debug_page_lists_the_users(client):
     response = client.get("/api/debug")
     assert response.status_code == 200
