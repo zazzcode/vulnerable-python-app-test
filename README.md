@@ -38,6 +38,15 @@ python app.py
 # Application will run on http://localhost:5000
 ```
 
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests use only invented data and local stand-ins. They need no network.
+
 ## Security Testing
 
 ```bash
